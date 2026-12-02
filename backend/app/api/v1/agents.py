@@ -74,6 +74,32 @@ async def create_agent_run(
     return run
 
 
+@router.post("/{run_id}/send-input", response_model=AgentRunRead)
+async def send_agent_input(
+    run_id: str,
+    input_text: str,
+    db: Session = Depends(get_db),
+):
+    """Send input text to a running agent process."""
+    run = db.get(AgentRun, run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Agent run not found")
+    
+    if run.status != AgentRunStatus.running:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Agent run is not running (status: {run.status})"
+        )
+    
+    success = agent_service.send_input(run_id, input_text)
+    if not success:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to send input to agent process"
+        )
+    return run
+
+
 @router.get("/{run_id}", response_model=AgentRunRead)
 async def get_agent_run(
     run_id: str,
@@ -198,6 +224,32 @@ async def complete_agent_run(
     run.finished_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(run)
+    return run
+
+
+@router.post("/{run_id}/send-input", response_model=AgentRunRead)
+async def send_agent_input(
+    run_id: str,
+    input_text: str,
+    db: Session = Depends(get_db),
+):
+    """Send input text to a running agent process."""
+    run = db.get(AgentRun, run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Agent run not found")
+    
+    if run.status != AgentRunStatus.running:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Agent run is not running (status: {run.status})"
+        )
+    
+    success = agent_service.send_input(run_id, input_text)
+    if not success:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to send input to agent process"
+        )
     return run
 
 

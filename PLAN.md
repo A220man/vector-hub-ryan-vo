@@ -67,8 +67,9 @@ Acceptance:
 - Stream agent output via WebSocket to frontend
 - Send input to agent terminal
 - Agent run history with logs
+- send_input API endpoint
 
-Implementation: `backend/app/services/agent_service.py`, `backend/app/api/v1/agents.py`
+Implementation: `backend/app/services/agent_service.py`, `backend/app/api/v1/agents.py`, `backend/app/api/v1/agents.py (send_input route)`, `frontend/src/api/client.ts (sendInput method)`
 
 Tests: `backend/tests/test_worktrees_agents.py::TestAgentRunAPI`
 
