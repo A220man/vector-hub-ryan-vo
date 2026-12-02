@@ -119,6 +119,10 @@ export const api = {
     complete: (id: string) =>
       fetchJson<AgentRun>(`${API_BASE}/agent-runs/${id}/complete`, { method: 'POST' }),
     logs: (id: string) => fetchJson<Record<string, unknown>>(`${API_BASE}/agent-runs/${id}/logs`),
+    sendInput: (runId: string, inputText: string) => fetchJson<AgentRun>(`${API_BASE}/agent-runs/${runId}/send-input`, {
+        method: 'POST',
+        body: JSON.stringify({ inputText }),
+    }),
   },
 
   // Auth
