@@ -93,7 +93,8 @@ class AgentService:
             # Agent binary not found - still mark as started for API compatibility
             # The process spawn failed but we continue the API flow
             print(f"Agent command not found (expected in test env): {e}")
-            # Still create a mock process record so we can track status
+            # Store a mock process so send_input can work
+            self._active_processes[run_id] = None
             return AgentProcessResult(
                 success=False,
                 error=str(e),
