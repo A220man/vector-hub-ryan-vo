@@ -1,6 +1,15 @@
 # Changelog
 
+## 1.13.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.12.0 — work-in-progress checkpoint
+
+### Added
+- **WebSocket output streaming** — Added WebSocket endpoint `/agent-runs/{run_id}/ws/output` in `backend/app/api/v1/agents.py` that streams agent output events to connected frontend clients in real-time.
+- **Agent output callbacks** — Modified `backend/app/services/agent_service.py` to support WebSocket-based output delivery alongside existing callback mechanism.
+- **Targeted test** — Added `test_websocket_output_endpoint` in `backend/tests/test_worktrees_agents.py` verifying WebSocket endpoint connectivity.
 
 Partial code published for continued development. Known issues: STATUS.md.
 

@@ -1,5 +1,5 @@
 """Agent runs API routes."""
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, WebSocket
 from sqlalchemy.orm import Session
 from typing import Optional
 from datetime import datetime, timezone
@@ -247,3 +247,42 @@ async def get_agent_run_logs(
         "started_at": run.started_at.isoformat() if run.started_at else None,
         "finished_at": run.finished_at.isoformat() if run.finished_at else None,
     }
+
+@router.websocket("/{run_id}/ws/output")
+async def websocket_agent_output(
+    websocket: WebSocket,
+    run_id: str,
+    db: Session = Depends(get_db),
+):
+    """WebSocket endpoint for streaming agent output."""
+    from app.core.db import get_db as get_db_dep
+    from sqlalchemy.orm import Session
+    from app.services.agent_service import agent_service
+    
+    # Check if run exists
+    run = db.get(AgentRun, run_id)
+    if not run:
+        await websocket.close(code=4004, reason="Agent run not found")
+        return
+    
+    # Accept connection
+    await websocket.accept()
+    
+    # Register WebSocket with agent service
+    agent_service.register_websocket(run_id, websocket)
+    
+    try:
+        # Keep connection alive, waiting for messages or disconnection
+        while True:
+            # Wait for client message (or timeout)
+            data = await websocket.receive_text()
+            # We could handle commands here if needed
+            if data == "ping":
+                await websocket.send_text('{"status": "ok"}')
+    except Exception:
+        pass
+    finally:
+        # Unregister WebSocket on disconnect
+        if run_id in agent_service._websockets:
+            agent_service._websockets[run_id] = [
+                ws for ws in agent_service._websockets[run_id] if ws != websocket]

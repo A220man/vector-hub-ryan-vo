@@ -64,7 +64,7 @@ Status: in_progress
 Acceptance:
 - Agent configuration (Claude Code, Codex, OpenCode, custom)
 - Start agent process in worktree with PTY
-- Stream agent output via WebSocket to frontend
+- Stream agent output via WebSocket to frontend - WebSocket endpoint implemented
 - Send input to agent terminal
 - Agent run history with logs
 - send_input API endpoint
