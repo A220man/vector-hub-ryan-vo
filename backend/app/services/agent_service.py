@@ -1,5 +1,6 @@
 """Agent orchestration service - runs coding agents in worktrees with PTY."""
 import os
+from fastapi import WebSocket
 import pty
 import select
 import asyncio
@@ -37,6 +38,7 @@ class AgentService:
         self.git_service = git_service or GitService()
         self._active_processes: Dict[str, asyncio.subprocess.Process] = {}
         self._output_callbacks: Dict[str, list] = {}
+        self._websockets: Dict[str, list] = {}
 
     def _allocate_pty(self) -> tuple:
         """Allocate a pseudo-terminal for the agent process."""
@@ -125,6 +127,13 @@ class AgentService:
                             cb(event)
                         except Exception:
                             pass
+                    # Send via WebSocket if registered
+                    for ws in self._websockets.get(run_id, []):
+                        try:
+                            import json
+                            await ws.send_text(json.dumps({"output": output, "is_final": False}))
+                        except Exception:
+                            pass
         except Exception:
             pass
         finally:
@@ -161,6 +170,12 @@ class AgentService:
         if run_id not in self._output_callbacks:
             self._output_callbacks[run_id] = []
         self._output_callbacks[run_id].append(callback)
+
+    def register_websocket(self, run_id: str, websocket: WebSocket) -> None:
+        """Register a WebSocket connection for output streaming."""
+        if run_id not in self._websockets:
+            self._websockets[run_id] = []
+        self._websockets[run_id].append(websocket)
 
     async def stop_agent(self, run_id: str) -> AgentProcessResult:
         """Stop a running agent process."""
