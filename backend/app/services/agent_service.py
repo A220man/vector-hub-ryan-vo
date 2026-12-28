@@ -1,5 +1,7 @@
 """Agent orchestration service - runs coding agents in worktrees with PTY."""
 import os
+import logging
+log = logging.getLogger(__name__)
 from fastapi import WebSocket
 import pty
 import select
@@ -155,6 +157,7 @@ class AgentService:
         """Send input text to the running agent process."""
         proc = self._active_processes.get(run_id)
         if not proc or proc.stdin is None:
+            log.warning(f"No agent process stored for run_id={run_id}, cannot send input")
             return False
 
         try:
